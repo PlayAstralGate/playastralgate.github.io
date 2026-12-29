@@ -1,0 +1,46 @@
+Windows 10.0.26100.0
+PASS  quiet install
+      {"before":null,"url":"game://app/index.html","title":"Astral Gate","mark":"from-setup","userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true}
+
+== Store package ==
+PASS  test signing
+PASS  Store package installs
+PASS  Store version starts from the Start menu entry
+PASS  Store version has its own save folder
+PASS  no half-copied save left
+      {"before":"from-setup","url":"game://app/index.html","title":"Astral Gate","mark":"from-store","loaded":true}
+PASS  Store version starts with the old save
+      {"before":"from-store","url":"game://app/index.html","title":"Astral Gate","mark":"from-store","loaded":true}
+PASS  Store version keeps its own save
+      {"before":"from-setup","url":"game://app/index.html","title":"Astral Gate","mark":"from-setup","userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true}
+PASS  website version is not touched by the Store version
+      {"before":"from-setup","url":"game://app/index.html","title":"Astral Gate","mark":"from-setup","userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true}
+PASS  website save survives removing the Store version
+
+== Microsoft's own certification kit: PASS ==
+PASS  Install signed driver and executable files (optional)
+PASS  User account control run level (optional)
+PASS  Application count (optional)
+PASS  App manifest
+PASS  File association verbs (optional)
+PASS  Registry checks (optional)
+PASS  Enterprise Features
+PASS  Resource Packages
+PASS  Banned file analyzer
+PASS  Private code signing
+PASS  App resources (optional)
+PASS  Branding
+PASS  Debug configuration (optional)
+PASS  Special use capabilities
+PASS  ExclusiveTo attribute
+PASS  Type location
+PASS  Type name case-sensitivity
+PASS  Type name correctness
+PASS  General metadata correctness (optional)
+PASS  Properties
+PASS  Archive files usage (optional)
+FAIL  Blocked executables (optional)
+PASS  Platform appropriate files (optional)
+PASS  DPIAwarenessValidation
+
+0 failed
