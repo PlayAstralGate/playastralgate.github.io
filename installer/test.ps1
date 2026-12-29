@@ -64,6 +64,26 @@ Clock -20; $r = Look $exe '25-offline' 'look'; Stayed -20; Check 'offline, clock
 Remove-NetFirewallRule -DisplayName ag; Clock 0
 $r = Look $exe '26-right' 'look'; Check 'online and right: nothing to say' ($r.date -like '*real date*' -and !$r.toast -and !$r.note)
 
+} elseif ($Part -eq 'launcher') {
+function Gate($target, $shot, $verb) { $o = & node "$here\gate.mjs" $target "$res\$shot" $verb "$out\Astral-Gate-Setup.exe" 2>&1 | Out-String; Say "      $($o.Trim())"; try { ($o -split "`n" | Where-Object { $_ -like '{*' } | Select-Object -Last 1) | ConvertFrom-Json } catch { $null } }
+function Ver($dir) { (Get-Content -Raw "$dir\resources\app\package.json" | ConvertFrom-Json).version }
+function Old($dir) { $f = "$dir\resources\app\package.json"; [IO.File]::WriteAllText($f, ((Get-Content -Raw $f) -replace '"version":"[^"]+"', '"version":"1.4.0"')); Set-Content "$dir\resources\app\old-file.txt" 'x' }
+function Back($dir, $shot) { $t = Get-Date; Start-Sleep 6; Shot "$shot-installing"; while (((Ver $dir) -ne $now -or !(Get-Process 'Astral Gate' -ErrorAction SilentlyContinue)) -and ((Get-Date) - $t).TotalSeconds -lt 240) { Start-Sleep 1 }; Say "      back after about $([int]((Get-Date) - $t).TotalSeconds) s"; Start-Sleep 12; Shot "$shot-back"; $r = @(Get-Process 'Astral Gate' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$dir\Astral Gate.exe" }); Check 'the new version is there' ((Ver $dir) -eq $now); Check 'old game files are cleared' (!(Test-Path "$dir\resources\app\old-file.txt")); Check 'the launcher came back by itself' ($r.Count -gt 0); $r | Stop-Process -Force; Start-Sleep 3 }
+$zip = Split-Path $zipExe; $now = Ver $zip
+Say "`n== a copy from the zip ($now), told that it is 1.4.0 =="
+$r = Game $zipExe '30-zip' 'mine'; Check 'the launcher opens the game' ($r.mark -eq 'mine')
+Old $zip
+$r = Gate $zipExe '31-real' 'real'; Check "it finds the real release on GitHub ($($r.title)) and starts to download it" ($r.must -and !$r.play -and !$r.forced -and $r.mb -gt 2)
+$r = Gate $zipExe '32-zip' 'update'; Check 'the update was downloaded and started' ($r.closed -and $r.must -and !$r.play); Back $zip '33-zip'
+Check 'it is still a loose folder: no uninstaller, no shortcuts' (!(Test-Path "$zip\unins000.exe") -and !(Test-Path $menu) -and !(Test-Path $desk)); $u = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -eq 'Astral Gate'; Check 'nothing under Installed apps' ($null -eq $u)
+$r = Game $zipExe '34-zip'; Check 'the save is still there' ($r.mark -eq 'mine')
+Say "`n== the installed version =="
+$p = Start-Process "$out\Astral-Gate-Setup.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru; $p.WaitForExit(); Check 'quiet install' (Test-Path $exe); Remove-Item $desk -ErrorAction SilentlyContinue; Old $app
+$r = Gate $exe '35-installed' 'update'; Check 'the update was downloaded and started' ($r.closed -and $r.must -and !$r.play); Back $app '36-installed'
+Check 'still installed, with its Start menu entry' ((Test-Path "$app\unins000.exe") -and (Test-Path $menu)); Check 'a removed desktop shortcut stays removed' (!(Test-Path $desk))
+$r = Game $exe '37-installed'; Check 'the save is still there' ($r.mark -eq 'mine')
+New-NetFirewallRule -DisplayName ag -Direction Outbound -Program $exe -Action Block | Out-Null; $r = Gate $exe '38-offline' 'look'; Remove-NetFirewallRule -DisplayName ag; Check 'no internet: the game can be started, and it says why' ($r.play -and !$r.must -and $r.text -like '*still play*')
+
 } else {
 $p = Start-Process "$out\Astral-Gate-Setup.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru; $p.WaitForExit(); Check 'quiet install' (Test-Path $exe)
 $r = Game $exe '11-website' 'from-setup'

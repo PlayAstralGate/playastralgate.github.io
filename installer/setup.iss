@@ -28,6 +28,9 @@ LZMAUseSeparateProcess=yes
 SetupIconFile=art\icon.ico
 UninstallDisplayIcon={app}\Astral Gate.exe
 UninstallDisplayName=Astral Gate
+; the launcher updates a copy from the zip in place: no uninstaller, no shortcuts, no entry under Installed apps
+Uninstallable=not IsPortable
+CreateUninstallRegKey=not IsPortable
 WizardStyle=modern dark includetitlebar
 WizardImageFile=art\side.png
 WizardSmallImageFile=art\small.png
@@ -57,16 +60,30 @@ Type: filesandordirs; Name: "{app}\resources\app"
 
 [Files]
 Source: "{#Game}\*"; DestDir: "{app}"; Excludes: "README.txt"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Game}\README.txt"; DestDir: "{app}"; Flags: ignoreversion; Check: IsPortable
 
 [Icons]
-Name: "{userprograms}\Astral Gate"; Filename: "{app}\Astral Gate.exe"
+Name: "{userprograms}\Astral Gate"; Filename: "{app}\Astral Gate.exe"; Check: not IsPortable
 Name: "{userdesktop}\Astral Gate"; Filename: "{app}\Astral Gate.exe"; Check: WantDesktop
 
 [Run]
 Filename: "{app}\Astral Gate.exe"; Description: "Play Astral Gate now"; Flags: nowait postinstall skipifsilent
+; an update started by the launcher opens it again
+Filename: "{app}\Astral Gate.exe"; Flags: nowait; Check: IsUpdate
 
 [Code]
 var Desk: TNewCheckBox;
+
+{ the launcher starts this file with /update=1, and with /portable=1 for a copy from the zip }
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:update|0}') = '1';
+end;
+
+function IsPortable: Boolean;
+begin
+  Result := ExpandConstant('{param:portable|0}') = '1';
+end;
 
 procedure InitializeWizard;
 begin
@@ -90,7 +107,7 @@ end;
 function WantDesktop: Boolean;
 begin
   { an update does not bring back a shortcut the player removed }
-  Result := Desk.Checked and not (WizardForm.PrevAppDir <> '');
+  Result := Desk.Checked and not IsPortable and not (WizardForm.PrevAppDir <> '');
 end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);

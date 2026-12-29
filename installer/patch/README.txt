@@ -1,6 +1,7 @@
 ASTRAL GATE
 
 Double-click "Astral Gate.exe". Keep it in this folder.
+The launcher looks for a newer version on GitHub. When there is one it has to be installed before you can play; it does that for you, in this same folder. Without internet you can always play.
 Windows may show a "Windows protected your PC" notice because the game is not code-signed: choose More info, then Run anyway.
 
 Click or Space: next beat     Esc: skip     F11: full screen

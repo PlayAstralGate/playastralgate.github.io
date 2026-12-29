@@ -1,7 +1,9 @@
 # Setup wizard and Microsoft Store package
 
 A push to this branch builds both on Windows, then installs, updates and removes them to check that saves survive.
-Reports and pictures land in the branches `installer-results-setup`, `installer-results-store` and `installer-results-clock` (old saves, edited saves, wrong clocks); the files are the run's `installers` artifact.
+Reports and pictures land in the branches `installer-results-setup`, `installer-results-store`, `installer-results-launcher` and `installer-results-clock` (old saves, edited saves, wrong clocks); the files are the run's `installers` artifact.
+The `launcher` part makes this version believe it is 1.4.0, checks that it finds the real release, and lets it update itself, once from the zip and once installed.
+The launcher installs `Astral-Gate-Setup.exe` of the newest release, so every release must have that file under that name.
 Nothing is published from here. `release.yml` on `main` puts the files of one tested run on a new release; a person starts it under Actions > Release > Run workflow.
 
 - Saves from before 1.4 are refused since 1.4.2; the `clock` part checks that, and that saves from 1.4 (`PLAIN`) still carry over.

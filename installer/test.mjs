@@ -6,6 +6,8 @@ if (target.startsWith('port:')) {
   if (!browser) throw new Error('app did not open its test port'); for (let i = 0; i < 60 && !page; i++) { page = browser.contexts()[0]?.pages()[0]; await new Promise(r => setTimeout(r, 500)); }
 } else { app = await _electron.launch({ executablePath: target, args: [], timeout: 90000 }); page = await app.firstWindow(); }
 await page.waitForFunction(() => location.href.startsWith('game:') && document.readyState === 'complete', null, { timeout: 90000 });
+// through the launcher, as a player does. Versions before 1.4.2 have none
+if (page.url().includes('launcher')) { const c = page.context(), l = page; await l.waitForSelector('#play', { timeout: 90000 }); await l.waitForTimeout(1500); await l.screenshot({ path: shot.replace('.png', '-launcher.png'), timeout: 60000 }).catch(() => {}); await l.click('#play', { timeout: 90000 }); page = null; for (let i = 0; i < 180 && !page; i++) { page = c.pages().find(p => p.url().includes('index.html')); await new Promise(r => setTimeout(r, 500)); } if (!page) throw new Error('the game did not open from the launcher'); await page.waitForFunction(() => document.readyState === 'complete', null, { timeout: 90000 }); }
 const before = await page.evaluate(() => localStorage.getItem('install-test'));
 if (verb === 'write') await page.evaluate(v => localStorage.setItem('install-test', v), value);
 const r = { before, ...await page.evaluate(() => ({ url: location.href, title: document.title, mark: localStorage.getItem('install-test') })) };
