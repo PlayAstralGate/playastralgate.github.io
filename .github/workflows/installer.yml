@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { part: [setup, store] }
+      matrix: { part: [setup, store, clock] }
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: installers, path: installer/out }
       - name: Unpack this version and the one before
-        if: matrix.part == 'setup'
+        if: matrix.part != 'store'
         run: |
           7z x installer/out/Astral-Gate-Windows.zip -oinstaller/game -y | Out-Null
           gh release download $env:BEFORE -p Astral-Gate-Windows.zip; 7z x Astral-Gate-Windows.zip -oinstaller/before -y | Out-Null
