@@ -85,6 +85,47 @@ begin
   Result := ExpandConstant('{param:portable|0}') = '1';
 end;
 
+function GameWindow(ClassName, Title: String): HWND;
+external 'FindWindowW@user32.dll stdcall';
+
+{ how many processes of the copy that is being replaced are still there; Stop ends them }
+function Running(Stop: Boolean): Integer;
+var Loc, Svc, Found: Variant; Path: String; I: Integer;
+begin
+  Result := 0;
+  try
+    Path := ExpandConstant('{app}\Astral Gate.exe');
+    StringChangeEx(Path, '\', '\\', True);
+    StringChangeEx(Path, '''', '\''', True);
+    Loc := CreateOleObject('WbemScripting.SWbemLocator');
+    Svc := Loc.ConnectServer('.', 'root\cimv2');
+    Found := Svc.ExecQuery('SELECT * FROM Win32_Process WHERE ExecutablePath = ''' + Path + '''');
+    Result := Found.Count;
+    if Stop then
+      for I := 0 to Result - 1 do
+        try Found.ItemIndex(I).Terminate(); except end;
+  except
+    Log('Running: ' + GetExceptionMessage);
+  end;
+end;
+
+{ The launcher closes itself before an update. A game that is still open is asked to close, and ended if it does not. The save is written at every change, so nothing is lost. }
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var I: Integer;
+begin
+  Result := '';
+  for I := 0 to 40 do begin
+    if Running(I >= 24) = 0 then begin
+      Log('Nothing of this copy is running, after ' + IntToStr(I) + ' looks');
+      Exit;
+    end;
+    if (I = 0) and not IsUpdate then
+      if GameWindow('Chrome_WidgetWin_1', 'Astral Gate') <> 0 then
+        PostMessage(GameWindow('Chrome_WidgetWin_1', 'Astral Gate'), 16, 0, 0);
+    Sleep(250);
+  end;
+end;
+
 procedure InitializeWizard;
 begin
   Desk := TNewCheckBox.Create(WizardForm);
