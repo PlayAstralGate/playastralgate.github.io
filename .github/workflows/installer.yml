@@ -43,3 +43,14 @@ jobs:
           mkdir r; cd r; git init -q -b x; Copy-Item ../installer/results/* . -ErrorAction SilentlyContinue
           git add -A; git -c user.name=github-actions -c user.email=actions@github.com commit -q --allow-empty -m "Installer test ${{ github.run_id }}"
           git push -qf "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}" x:installer-results-${{ matrix.part }}
+  # A commit message with [publish] puts the tested wizard on the release, where the website's button finds it.
+  publish:
+    needs: test
+    if: contains(github.event.head_commit.message, '[publish]')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: installers }
+      - run: gh release upload v1.4 Astral-Gate-Setup.exe --clobber -R ${{ github.repository }}
