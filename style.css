@@ -153,8 +153,6 @@ footer p{max-width:46em}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
-/* shown in place of the download button while downloads are paused */
-.shut{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:10px 34px;border:1px solid var(--gold);color:var(--hot);background:#0b0416cc;font:700 19px/1.2 Cinzel,Georgia,serif}.get .shut{margin-top:30px}
 .face{border-top:1px solid #f0c87866;padding-top:28px;margin-bottom:36px}.face h3{font-size:clamp(28px,3vw,40px)}.face p{margin-top:10px;max-width:38em}
 .faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:24px}.faces img{width:100%;aspect-ratio:4/3;object-fit:cover}.faces .w{grid-column:span 2;aspect-ratio:16/9}
 @media(max-width:640px){.faces{grid-template-columns:repeat(2,minmax(0,1fr))}}
