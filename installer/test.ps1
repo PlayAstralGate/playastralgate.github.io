@@ -35,6 +35,22 @@ Check 'old game files are cleared' (!(Test-Path "$app\resources\app\old-file.txt
 Get-Process 'Astral Gate' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
 $r = Game $exe '14-updated'; Check 'save survives an update' ($r.mark -eq 'from-setup')
 
+Say "`n== a save from the version before, an edited save and wrong clocks =="
+function Look($target, $shot, $verb) { $o = & node "$here\test.mjs" $target "$res\$shot.png" $verb 2>&1 | Out-String; Say "      $($o.Trim())"; try { ($o -split "`n" | Where-Object { $_ -like '{*' } | Select-Object -Last 1) | ConvertFrom-Json } catch { $null } }
+$kept = "$here\kept"; Copy-Item -Recurse $save $kept; Remove-Item -Recurse -Force $save
+$null = Look "$here\before\Astral Gate\Astral Gate.exe" '20-before' 'seed'
+$r = Look $exe '21-carried' 'edit'; Check 'the save of the version before is carried over' ($r.jade -eq 4321 -and !$r.note); Check 'a second copy is kept in a file' (Test-Path "$save\save.agv")
+Check 'the real date comes from the website' ($r.date -like '*real date*' -and $r.web -and [Math]::Abs(([DateTime]$r.web - [DateTime]$r.pc).TotalMinutes) -lt 15)
+$r = Look $exe '22-back' 'look'; Check 'an edited save is put back' ($r.jade -eq 4321 -and $r.note -like '*put back*')
+Stop-Service w32time -ErrorAction SilentlyContinue; $day = (Get-Date).Date
+Set-Date (Get-Date).AddDays(400) | Out-Null; $r = Look $exe '23-ahead' 'look'; Check 'online, clock 400 days ahead: the real date is used' ($r.date -like '*real date*' -and ([DateTime]$r.web) -lt $day.AddDays(3) -and $r.toast -like '*400 days ahead*')
+Set-Date (Get-Date).AddDays(-420) | Out-Null; $r = Look $exe '24-behind' 'look'; Check 'online, clock 20 days behind: the real date is used' ($r.date -like '*real date*' -and $r.toast -like '*20 days behind*')
+New-NetFirewallRule -DisplayName ag -Direction Outbound -Program $exe -Action Block | Out-Null
+$r = Look $exe '25-offline' 'look'; Check 'offline, clock 20 days behind: it plays, and the calendar does not go back' ($r.date -like 'No connection*' -and !$r.web -and $r.jade -eq 4321 -and $r.toast -like '*20 days behind*')
+Remove-NetFirewallRule -DisplayName ag; Set-Date (Get-Date).AddDays(20) | Out-Null
+$r = Look $exe '26-right' 'look'; Check 'online and right: nothing to say' ($r.date -like '*real date*' -and !$r.toast -and !$r.note)
+Remove-Item -Recurse -Force $save; Copy-Item -Recurse $kept $save
+
 Say "`n== uninstall =="
 $p = Start-Process "$app\unins000.exe" -PassThru; Start-Sleep 4; Shot '07-uninstall'; $null = $ws.AppActivate('Astral Gate Uninstall'); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('%y'); Start-Sleep 8; Shot '08-keep-save'; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3; Shot '09-removed'; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
 Check 'game files removed' (!(Test-Path $exe)); Check 'Start menu shortcut removed' (!(Test-Path $menu)); Check 'save kept' (Test-Path "$save\Local Storage\leveldb")

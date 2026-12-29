@@ -4,3 +4,5 @@ installer/pkg/
 installer/tools/
 installer/results/
 node_modules/
+installer/before/
+installer/kept/

@@ -1,9 +1,7 @@
-# Builds the setup wizard and the Store package from the released game zip. Runs on a Windows machine.
-param([string]$Version = '1.4.0', [string]$Zip = 'Astral-Gate-Windows.zip')
+# Builds the setup wizard and the Store package from the game folder. Runs on a Windows machine.
+param([string]$Version = '1.4.1')
 $ErrorActionPreference = 'Stop'; $here = $PSScriptRoot; $out = "$here\out"; New-Item -Force -ItemType Directory $out, "$here\tools" | Out-Null
-& 7z x $Zip "-o$here\game" -y | Out-Null
 $game = "$here\game\Astral Gate"
-Copy-Item "$here\main.cjs" "$game\resources\app\electron\main.cjs" -Force
 if (!(Test-Path "$here\tools\inno")) { curl.exe -sSfLo "$here\tools\inno.zip" https://api.nuget.org/v3-flatcontainer/tools.innosetup/6.7.3/tools.innosetup.6.7.3.nupkg; & 7z x "$here\tools\inno.zip" "-o$here\tools\inno" -y | Out-Null }
 $kit = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makeappx.exe' | Sort-Object FullName | Select-Object -Last 1 -Expand DirectoryName
 

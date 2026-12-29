@@ -1,10 +1,12 @@
-# Builds the setup wizard and the Store package, then tests both on real Windows.
+# Builds the new version, its setup wizard and the Store package, then tests them on real Windows. It publishes nothing: release.yml on the main branch does that, and a person starts it.
 name: installer
 on:
   push:
     branches: [installer]
+env:
+  BEFORE: v1.4 # the release this version is made from, and whose saves must carry over
 permissions:
-  contents: write
+  contents: write # for the branches with the test pictures
 jobs:
   windows:
     runs-on: windows-latest
@@ -13,8 +15,11 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Get the released game
-        run: gh release download v1.4 -p Astral-Gate-Windows.zip
+      - name: Make this version from the one before
+        run: |
+          gh release download $env:BEFORE -p Astral-Gate-Windows.zip -D before; 7z x before/Astral-Gate-Windows.zip -oinstaller/game -y | Out-Null
+          cd installer; npm i --no-save --silent resedit@3.1.1; node patch.mjs "game/Astral Gate" 1.4.1; if ($LASTEXITCODE) { exit 1 }
+          mkdir -Force out | Out-Null; cd game; 7z a -tzip -mx=5 ../out/Astral-Gate-Windows.zip "Astral Gate" | Out-Null
       - name: Build
         run: installer/build.ps1
       - uses: actions/upload-artifact@v4
@@ -32,9 +37,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: installers, path: installer/out }
-      - name: Get the released game
+      - name: Unpack this version and the one before
         if: matrix.part == 'setup'
-        run: gh release download v1.4 -p Astral-Gate-Windows.zip; 7z x Astral-Gate-Windows.zip -oinstaller/game -y | Out-Null
+        run: |
+          7z x installer/out/Astral-Gate-Windows.zip -oinstaller/game -y | Out-Null
+          gh release download $env:BEFORE -p Astral-Gate-Windows.zip; 7z x Astral-Gate-Windows.zip -oinstaller/before -y | Out-Null
       - name: Test
         run: cd installer; npm i --no-save --silent playwright-core@1; ./test.ps1 ${{ matrix.part }}
       - name: Save the test pictures
@@ -43,14 +50,3 @@ jobs:
           mkdir r; cd r; git init -q -b x; Copy-Item ../installer/results/* . -ErrorAction SilentlyContinue
           git add -A; git -c user.name=github-actions -c user.email=actions@github.com commit -q --allow-empty -m "Installer test ${{ github.run_id }}"
           git push -qf "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}" x:installer-results-${{ matrix.part }}
-  # A commit message with [publish] puts the tested wizard on the release, where the website's button finds it.
-  publish:
-    needs: test
-    if: contains(github.event.head_commit.message, '[publish]')
-    runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { name: installers }
-      - run: gh release upload v1.4 Astral-Gate-Setup.exe --clobber -R ${{ github.repository }}
