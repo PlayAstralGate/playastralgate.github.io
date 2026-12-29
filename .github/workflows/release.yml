@@ -1,0 +1,28 @@
+# Publishes a tested version. It never runs by itself: open Actions > Release 1.4.1 > Run workflow.
+# The files are the ones that run RUN built and tested on Windows (branch "installer").
+name: Release 1.4.1
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v1.4.1
+      RUN: '52436058147'
+      NOTES: |
+        **Fixed**
+        - Saves are now signed. If a save is damaged or edited outside the game, the newest good copy is loaded instead.
+        - With an internet connection, the calendar follows the real date, whatever the PC's clock says. Without one, it follows the PC's clock but never goes backwards.
+        - Each day, week and month pays its rewards only once, even if the clock is moved.
+
+        Saves from older versions carry over by themselves, and the game still plays without internet.
+    steps:
+      - name: Get the tested files
+        run: gh run download "$RUN" -n installers -D files && ls -l files && sha256sum files/*
+      - name: Publish
+        run: gh release create "$TAG" files/Astral-Gate-Setup.exe files/Astral-Gate-Windows.zip --title "Astral Gate $TAG" --notes "$NOTES" --latest
