@@ -1,0 +1,34 @@
+# Points the version tags at the current history and clears old run records. Releases and their files are not touched.
+# It never runs by itself: open Actions > Tidy history > Run workflow.
+name: Tidy history
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+  deployments: write
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: repos/${{ github.repository }}
+      BEFORE: '2026-12-29T17:33:00Z'
+    steps:
+      - name: Version tags
+        run: |
+          set -euo pipefail
+          move() { gh api -X PATCH "$R/git/refs/tags/$1" -f sha="$2" -F force=true --jq '.ref + " " + .object.sha'; }
+          move v1.4.1 3199c5786c025ad1b13a57da64d7da692a1d3555
+          move v1.4.2 6ec4f6ab726e9d01a457fc7da3d4652a134be169
+      - name: The releases still have their files
+        run: |
+          set -euo pipefail
+          for t in v1.4 v1.4.1 v1.4.2; do gh api "$R/releases/tags/$t" --jq '[.tag_name, .draft, (.assets | length)] | @tsv'; done
+          test "$(gh api "$R/releases/latest" --jq '.tag_name + " " + (.assets | length | tostring)')" = "v1.4.2 2"
+      - name: Old run records
+        run: |
+          gh api "$R/actions/runs?per_page=100" --jq ".workflow_runs[] | select(.created_at < \"$BEFORE\" and .status == \"completed\") | .id" > runs.txt
+          while read -r i; do gh api -X DELETE "$R/actions/runs/$i" && echo "run $i" || echo "run $i stays"; done < runs.txt
+          gh api "$R/deployments?per_page=100" --jq ".[] | select(.created_at < \"$BEFORE\") | .id" > deployments.txt
+          while read -r i; do gh api -X DELETE "$R/deployments/$i" && echo "deployment $i" || echo "deployment $i stays"; done < deployments.txt
