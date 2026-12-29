@@ -15,7 +15,7 @@ function gameLink() {
 const link = gameLink();
 for (const a of document.querySelectorAll("[data-get]")) if (link) a.href = link;
 for (const a of document.querySelectorAll("[data-zip]")) if (link.endsWith(FILE)) a.href = link.slice(0, -FILE.length) + ZIP; else a.remove();
-if (!link) document.getElementById("note").textContent += " The button starts working once the site is on its public address.";
+if (!link && document.querySelector("[data-get]")) document.getElementById("note").textContent += " The button starts working once the site is on its public address.";
 
 const $ = id => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 addEventListener("scroll", () => $("top").classList.toggle("on", scrollY > 60), { passive: true });
