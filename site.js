@@ -24,6 +24,10 @@ $("top").classList.toggle("on", scrollY > 60);
 // ---- the moving altar behind the title ----
 if (calm) $("loop").remove(); else $("loop").play().catch(() => $("loop").remove());
 
+// ---- the 1.4 entrance plays only while it is on screen ----
+if (calm) $("enter").controls = true;
+else new IntersectionObserver(([e]) => e.isIntersecting ? $("enter").play().catch(() => { $("enter").controls = true; }) : $("enter").pause(), { threshold: .3 }).observe($("enter"));
+
 // ---- the summon film ----
 $("play").onclick = () => { $("film").classList.add("live"); $("pull").controls = true; $("pull").play(); $("pull").focus(); };
 $("pull").onended = () => { $("film").classList.remove("live"); $("pull").controls = false; $("pull").load(); };
