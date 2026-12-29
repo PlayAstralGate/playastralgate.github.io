@@ -32,7 +32,8 @@ WizardStyle=modern dark includetitlebar
 WizardImageFile=art\side.png
 WizardSmallImageFile=art\small.png
 WizardBackImageFile=art\back.png
-CloseApplications=yes
+; an open game is closed before an update
+CloseApplications=force
 RestartApplications=no
 
 [Languages]
@@ -77,6 +78,13 @@ begin
   Desk.Height := ScaleY(20);
   Desk.Caption := 'Put a shortcut on the desktop';
   Desk.Checked := True;
+  WizardForm.WelcomeLabel1.Font.Color := $7FC8F2;
+  WizardForm.FinishedHeadingLabel.Font.Color := $7FC8F2;
+end;
+
+procedure CurPageChanged(Page: Integer);
+begin
+  if Page = wpSelectDir then WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
 end;
 
 function WantDesktop: Boolean;

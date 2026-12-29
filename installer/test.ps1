@@ -1,7 +1,8 @@
 # Installs, opens, updates and removes both versions on a real Windows machine, checking the save each time.
+param([string]$Part)
 $ErrorActionPreference = 'Stop'; $here = $PSScriptRoot; $out = "$here\out"; $res = "$here\results"; New-Item -Force -ItemType Directory $res | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-$script:fail = 0; $log = "$res\report.txt"
+$script:fail = 0; $log = "$res\report-$Part.txt"
 function Say($t) { Write-Host $t; Add-Content $log $t }
 function Check($n, $ok) { Say "$(if ($ok) {'PASS'} else {$script:fail++; 'FAIL'})  $n" }
 function Shot($n) { $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$res\$n.png") }
@@ -10,6 +11,7 @@ $save = "$env:APPDATA\Astral Gate"; $zipExe = "$here\game\Astral Gate\Astral Gat
 $desk = [Environment]::GetFolderPath('Desktop') + '\Astral Gate.lnk'; $menu = [Environment]::GetFolderPath('Programs') + '\Astral Gate.lnk'
 Say "Windows $([Environment]::OSVersion.Version)"
 
+if ($Part -eq 'setup') {
 Say "`n== the zip version, played before =="
 $r = Game $zipExe '10-zip' 'from-zip'; Check 'zip version opens and saves' ($r.mark -eq 'from-zip'); Check 'save is in AppData\Roaming\Astral Gate' ($r.userData -eq $save)
 
@@ -28,16 +30,24 @@ $r = Game $zipExe '13-zip'; Check 'zip and installed version share one save' ($r
 
 Say "`n== update over the top, while the game is open =="
 Remove-Item $desk; Set-Content "$app\resources\app\old-file.txt" 'x'; Start-Process $exe; Start-Sleep 12
-$p = Start-Process "$out\Astral-Gate-Setup.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru; $p.WaitForExit(); Check 'update finishes' ($p.ExitCode -eq 0)
+$p = Start-Process "$out\Astral-Gate-Setup.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$res\update.log`"" -PassThru; $p.WaitForExit(); Check "update finishes ($($p.ExitCode))" ($p.ExitCode -eq 0)
 Check 'old game files are cleared' (!(Test-Path "$app\resources\app\old-file.txt")); Check 'removed desktop shortcut stays removed' (!(Test-Path $desk))
 Get-Process 'Astral Gate' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
 $r = Game $exe '14-updated'; Check 'save survives an update' ($r.mark -eq 'from-setup')
 
+Say "`n== uninstall =="
+$p = Start-Process "$app\unins000.exe" -PassThru; Start-Sleep 4; Shot '07-uninstall'; $null = $ws.AppActivate('Astral Gate Uninstall'); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('%y'); Start-Sleep 8; Shot '08-keep-save'; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3; Shot '09-removed'; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
+Check 'game files removed' (!(Test-Path $exe)); Check 'Start menu shortcut removed' (!(Test-Path $menu)); Check 'save kept' (Test-Path "$save\Local Storage\leveldb")
+$r = Game $zipExe '19-zip'; Check 'save still readable after uninstall' ($r.mark -eq 'from-setup')
+
+} else {
+$p = Start-Process "$out\Astral-Gate-Setup.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru; $p.WaitForExit(); Check 'quiet install' (Test-Path $exe)
+$r = Game $exe '11-website' 'from-setup'
 Say "`n== Store package =="
 $id = Get-Content -Raw "$here\store\identity.json" | ConvertFrom-Json
 $kit = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\signtool.exe' | Sort-Object FullName | Select-Object -Last 1 -Expand FullName
 $c = New-SelfSignedCertificate -Type Custom -Subject $id.publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
-Export-Certificate $c -FilePath "$here\t.cer" | Out-Null; Import-Certificate "$here\t.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+Export-Certificate -Cert $c -FilePath "$here\t.cer" | Out-Null; Import-Certificate "$here\t.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 Copy-Item "$out\Astral-Gate-Store.msix" "$here\signed.msix"; & $kit sign /fd SHA256 /sha1 $c.Thumbprint "$here\signed.msix" | Out-Null; Check 'test signing' ($LASTEXITCODE -eq 0)
 try {
   Add-AppxPackage "$here\signed.msix"; $pkg = Get-AppxPackage $id.name; Check 'Store package installs' ($null -ne $pkg); $fam = $pkg.PackageFamilyName
@@ -46,8 +56,7 @@ try {
   $run = @(Get-Process 'Astral Gate' -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*WindowsApps*' }); Check 'Store version starts from the Start menu entry' ($run.Count -gt 0); $run | Stop-Process -Force; Start-Sleep 3
   Check 'Store version has its own save folder' (Test-Path "$own\Local Storage\leveldb"); Check 'no half-copied save left' (!(Test-Path "$own\Local Storage.part"))
   Invoke-CommandInDesktopPackage -PackageFamilyName $fam -AppId AstralGate -Command "$($pkg.InstallLocation)\Astral Gate.exe" -Args '--remote-debugging-port=9333'
-  $r = Game 'port:9333' '15-store' 'from-store'; Start-Sleep 4; Get-Process 'Astral Gate' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
-  $before = Select-String -Path "$own\Local Storage\leveldb\*" -Pattern 'from-setup' -Encoding ascii -List; Check 'Store version starts with the old save' ($null -ne $before -or $r.mark -eq 'from-store' -and $false)
+  $r = Game 'port:9333' '15-store' 'from-store'; Check 'Store version starts with the old save' ($r.before -eq 'from-setup'); Start-Sleep 4; Get-Process 'Astral Gate' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
   Invoke-CommandInDesktopPackage -PackageFamilyName $fam -AppId AstralGate -Command "$($pkg.InstallLocation)\Astral Gate.exe" -Args '--remote-debugging-port=9334'
   $r = Game 'port:9334' '16-store'; Get-Process 'Astral Gate' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; Check 'Store version keeps its own save' ($r.mark -eq 'from-store')
   $r = Game $exe '17-installed'; Check 'website version is not touched by the Store version' ($r.mark -eq 'from-setup')
@@ -55,10 +64,6 @@ try {
   $r = Game $exe '18-installed'; Check 'website save survives removing the Store version' ($r.mark -eq 'from-setup')
 } catch { Check "Store package: $_" $false }
 
-Say "`n== uninstall =="
-$p = Start-Process "$app\unins000.exe" -PassThru; Start-Sleep 4; Shot '07-uninstall'; $null = $ws.AppActivate('Astral Gate Uninstall'); Start-Sleep 1; [Windows.Forms.SendKeys]::SendWait('%y'); Start-Sleep 8; Shot '08-keep-save'; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3; Shot '09-removed'; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 3
-Check 'game files removed' (!(Test-Path $exe)); Check 'Start menu shortcut removed' (!(Test-Path $menu)); Check 'save kept' (Test-Path "$save\Local Storage\leveldb")
-$r = Game $zipExe '19-zip'; Check 'save still readable after uninstall' ($r.mark -eq 'from-setup')
-
 try { $k = 'C:\Program Files (x86)\Windows Kits\10\App Certification Kit\appcert.exe'; if (Test-Path $k) { & $k reset | Out-Null; $j = Start-Process $k "test -appxpackagepath `"$here\signed.msix`" -reportoutputpath `"$res\wack.xml`"" -PassThru -NoNewWindow; if (!$j.WaitForExit(600000)) { $j.Kill(); Say 'WACK timed out' } elseif (Test-Path "$res\wack.xml") { [xml]$x = Get-Content "$res\wack.xml"; Say "`n== Microsoft's own certification kit: $($x.REPORT.OVERALL_RESULT) =="; $x.SelectNodes('//TEST') | ForEach-Object { Say "$($_.RESULT.InnerText)  $($_.NAME)$(if ($_.OPTIONAL -eq 'TRUE') {' (optional)'})" } } } else { Say 'WACK not on this machine' } } catch { Say "WACK: $_" }
+}
 Say "`n$script:fail failed"; exit $script:fail
