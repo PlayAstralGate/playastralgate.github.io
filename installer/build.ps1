@@ -1,5 +1,5 @@
 # Builds the setup wizard and the Store package from the game folder. Runs on a Windows machine.
-param([string]$Version = '1.4.1')
+param([string]$Version = '1.4.2')
 $ErrorActionPreference = 'Stop'; $here = $PSScriptRoot; $out = "$here\out"; New-Item -Force -ItemType Directory $out, "$here\tools" | Out-Null
 $game = "$here\game\Astral Gate"
 if (!(Test-Path "$here\tools\inno")) { curl.exe -sSfLo "$here\tools\inno.zip" https://api.nuget.org/v3-flatcontainer/tools.innosetup/6.7.3/tools.innosetup.6.7.3.nupkg; & 7z x "$here\tools\inno.zip" "-o$here\tools\inno" -y | Out-Null }

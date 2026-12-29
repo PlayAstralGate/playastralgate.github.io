@@ -1,6 +1,6 @@
-; Astral Gate setup wizard. Build: ISCC /DGame=<game folder> /DVersion=1.4.1 setup.iss
+; Astral Gate setup wizard. Build: ISCC /DGame=<game folder> /DVersion=1.4.2 setup.iss
 #ifndef Version
-  #define Version "1.4.1"
+  #define Version "1.4.2"
 #endif
 [Setup]
 AppId={{6E0B1C52-7B0E-4C53-9A5E-5D0C2A7E14B1}

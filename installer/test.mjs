@@ -1,4 +1,4 @@
-// Opens a copy of the game on Windows, reads or changes the save, takes a picture. node test.mjs <exe|port:N> <shot.png> [write VALUE | seed | look | edit]
+// Opens a copy of the game on Windows, reads or changes the save, takes a picture. node test.mjs <exe|port:N> <shot.png> [write VALUE | seed | dated | look | edit]
 import { _electron, chromium } from 'playwright-core'; import fs from 'fs';
 const [, , target, shot, verb, value] = process.argv; let app, page, browser;
 if (target.startsWith('port:')) {
@@ -12,8 +12,8 @@ const r = { before, ...await page.evaluate(() => ({ url: location.href, title: d
 if (app) Object.assign(r, await app.evaluate(({ app }) => ({ userData: app.getPath('userData'), store: !!process.windowsStore })));
 await page.waitForSelector('#load:not(.on)', { state: 'attached', timeout: 150000 }).then(() => r.loaded = true, () => r.loaded = false);
 await page.waitForTimeout(3000); await page.screenshot({ path: shot, timeout: 60000 }).catch(e => r.shot = e.message.slice(0, 80));
-// seed: leave a plain save, as version 1.4 did. look: read the menu, the notes and where the date comes from. edit: look, then change the save by hand
-if (verb === 'seed') { await page.evaluate(() => { localStorage['astral-gate-save'] = JSON.stringify({ v: 1, jade: 4321, pity5: 41, pity4: 3, pity6: 141, guaranteed: true, total: 141, owned: { yexuan: 1, moran: 4, suwan: 3, chiyan: 2, w_jian: 9 }, history: [], rank: 20, tower: { done: 1, st: { '1-1': 7, '1-2': 7 }, team: ['yexuan', 'suwan', 'chiyan'], seen: { intro: 1, f1: 1 } } }); }); r.seeded = true; }
+// seed: leave a plain save, as version 1.4 did. dated: leave one as version 1.3 did. look: read the menu, the notes and where the date comes from. edit: look, then change the save by hand
+if (['seed', 'dated'].includes(verb)) { await page.evaluate(old => { localStorage['astral-gate-save'] = JSON.stringify({ v: 1, jade: 4321, pity5: 41, pity4: 3, pity6: 141, guaranteed: true, ...(old ? {} : { equip: {}, sold: {} }), total: 141, owned: { yexuan: 1, moran: 4, suwan: 3, chiyan: 2, w_jian: 9 }, history: [], rank: 20, tower: { done: 1, st: { '1-1': 7, '1-2': 7 }, team: ['yexuan', 'suwan', 'chiyan'], seen: { intro: 1, f1: 1 } } }); }, verb === 'dated'); r.seeded = verb; }
 if (['look', 'edit'].includes(verb)) {
   await page.keyboard.press('Escape'); await page.waitForSelector('#menu.on', { timeout: 120000 }); await page.waitForTimeout(2500); await page.screenshot({ path: shot, timeout: 60000 }).catch(() => {});
   const text = s => page.evaluate(q => document.querySelector(q)?.textContent || '', s); r.jade = +((await text('#menu')).match(/([\d,]+)\s*Earn more/)?.[1] || '').replace(/,/g, ''); r.note = await text('#modal.on'); r.toast = await text('#toast');
