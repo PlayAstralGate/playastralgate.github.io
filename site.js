@@ -1,8 +1,8 @@
 // ---- where the game file lives ----
 // On GitHub Pages this works itself out: the newest release of the same repository.
-// Hosting somewhere else? Put the full link to the zip between the quotes.
+// Hosting somewhere else? Put the full link to the setup file between the quotes.
 const DOWNLOAD = "";
-const FILE = "Astral-Gate-Windows.zip";
+const FILE = "Astral-Gate-Setup.exe", ZIP = "Astral-Gate-Windows.zip";
 
 function gameLink() {
   if (DOWNLOAD) return DOWNLOAD;
@@ -14,6 +14,7 @@ function gameLink() {
 }
 const link = gameLink();
 for (const a of document.querySelectorAll("[data-get]")) if (link) a.href = link;
+for (const a of document.querySelectorAll("[data-zip]")) if (link.endsWith(FILE)) a.href = link.slice(0, -FILE.length) + ZIP; else a.remove();
 if (!link) document.getElementById("note").textContent += " The button starts working once the site is on its public address.";
 
 const $ = id => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
