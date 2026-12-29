@@ -17,16 +17,17 @@ jobs:
     steps:
       - name: Version tags
         run: |
-          set -euo pipefail
-          move() { gh api -X PATCH "$R/git/refs/tags/$1" -f sha="$2" -F force=true --jq '.ref + " " + .object.sha'; }
-          move v1.4.1 3199c5786c025ad1b13a57da64d7da692a1d3555
-          move v1.4.2 6ec4f6ab726e9d01a457fc7da3d4652a134be169
+          set -uo pipefail; bad=0
+          for t in v1.4.1 v1.4.2; do gh api -X PATCH "$R/git/refs/tags/$t" -f sha="$GITHUB_SHA" -F force=true --jq '.ref + " " + .object.sha' || bad=1; done
+          exit $bad
       - name: The releases still have their files
+        if: always()
         run: |
           set -euo pipefail
           for t in v1.4 v1.4.1 v1.4.2; do gh api "$R/releases/tags/$t" --jq '[.tag_name, .draft, (.assets | length)] | @tsv'; done
           test "$(gh api "$R/releases/latest" --jq '.tag_name + " " + (.assets | length | tostring)')" = "v1.4.2 2"
       - name: Old run records
+        if: always()
         run: |
           gh api "$R/actions/runs?per_page=100" --jq ".workflow_runs[] | select(.created_at < \"$BEFORE\" and .status == \"completed\") | .id" > runs.txt
           while read -r i; do gh api -X DELETE "$R/actions/runs/$i" && echo "run $i" || echo "run $i stays"; done < runs.txt
