@@ -1,0 +1,30 @@
+# Builds the setup wizard and the Store package, then tests both on real Windows.
+name: installer
+on:
+  push:
+    branches: [installer]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the released game
+        run: gh release download v1.4 -p Astral-Gate-Windows.zip
+      - name: Build
+        run: installer/build.ps1
+      - uses: actions/upload-artifact@v4
+        with: { name: installers, path: installer/out, compression-level: 0, retention-days: 14 }
+      - name: Test
+        run: |
+          cd installer; npm i --no-save --silent playwright-core@1; ./test.ps1
+      - name: Save the test pictures
+        if: always()
+        run: |
+          mkdir r; cd r; git init -q -b installer-results; Copy-Item ../installer/results/* . -ErrorAction SilentlyContinue
+          git add -A; git -c user.name=github-actions -c user.email=actions@github.com commit -q --allow-empty -m "Installer test ${{ github.run_id }}"
+          git push -qf "https://x-access-token:$env:GH_TOKEN@github.com/${{ github.repository }}" installer-results

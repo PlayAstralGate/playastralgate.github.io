@@ -1,0 +1,94 @@
+; Astral Gate setup wizard. Build: ISCC /DGame=<game folder> /DVersion=1.4.0 setup.iss
+#ifndef Version
+  #define Version "1.4.0"
+#endif
+[Setup]
+AppId={{6E0B1C52-7B0E-4C53-9A5E-5D0C2A7E14B1}
+AppName=Astral Gate
+AppVersion={#Version}
+AppVerName=Astral Gate {#Version}
+AppPublisher=PlayAstralGate
+AppPublisherURL=https://playastralgate.github.io/
+VersionInfoVersion={#Version}
+VersionInfoDescription=Astral Gate Setup
+; for this Windows user only, so there is no administrator prompt
+PrivilegesRequired=lowest
+DefaultDirName={localappdata}\Programs\Astral Gate
+DisableWelcomePage=no
+DisableDirPage=auto
+DisableProgramGroupPage=yes
+DisableReadyPage=yes
+MinVersion=10.0.17763
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+OutputBaseFilename=Astral-Gate-Setup
+Compression=lzma2/max
+SolidCompression=yes
+LZMAUseSeparateProcess=yes
+SetupIconFile=art\icon.ico
+UninstallDisplayIcon={app}\Astral Gate.exe
+UninstallDisplayName=Astral Gate
+WizardStyle=modern dark includetitlebar
+WizardImageFile=art\side.png
+WizardSmallImageFile=art\small.png
+WizardBackImageFile=art\back.png
+CloseApplications=yes
+RestartApplications=no
+
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+
+[Messages]
+WelcomeLabel1=The gate is waiting
+WelcomeLabel2=This installs Astral Gate {#Version} on your PC.%n%nIf you have played before, your heroes, jade and tower progress are kept.
+WizardSelectDir=Where should it live?
+SelectDirDesc=The suggested folder is fine for most people.
+SelectDirLabel3=Astral Gate will be installed in this folder.
+SelectDirBrowseLabel=To pick another one, choose Browse.
+FinishedHeadingLabel=Astral Gate is ready
+FinishedLabel=You can start it from the Start menu at any time.
+FinishedLabelNoIcons=You can start it from the Start menu at any time.
+ClickFinish=
+
+[InstallDelete]
+; clear the previous version's game files, so nothing old is left behind
+Type: filesandordirs; Name: "{app}\resources\app"
+
+[Files]
+Source: "{#Game}\*"; DestDir: "{app}"; Excludes: "README.txt"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{userprograms}\Astral Gate"; Filename: "{app}\Astral Gate.exe"
+Name: "{userdesktop}\Astral Gate"; Filename: "{app}\Astral Gate.exe"; Check: WantDesktop
+
+[Run]
+Filename: "{app}\Astral Gate.exe"; Description: "Play Astral Gate now"; Flags: nowait postinstall skipifsilent
+
+[Code]
+var Desk: TNewCheckBox;
+
+procedure InitializeWizard;
+begin
+  Desk := TNewCheckBox.Create(WizardForm);
+  Desk.Parent := WizardForm.SelectDirPage;
+  Desk.Left := WizardForm.DirEdit.Left;
+  Desk.Top := WizardForm.DirEdit.Top + WizardForm.DirEdit.Height + ScaleY(20);
+  Desk.Width := WizardForm.SelectDirPage.Width - Desk.Left;
+  Desk.Height := ScaleY(20);
+  Desk.Caption := 'Put a shortcut on the desktop';
+  Desk.Checked := True;
+end;
+
+function WantDesktop: Boolean;
+begin
+  { an update does not bring back a shortcut the player removed }
+  Result := Desk.Checked and not (WizardForm.PrevAppDir <> '');
+end;
+
+procedure CurUninstallStepChanged(Step: TUninstallStep);
+begin
+  if (Step = usPostUninstall) and not UninstallSilent then
+    if DirExists(ExpandConstant('{userappdata}\Astral Gate')) then
+      if MsgBox('Delete your save too?' + #13#10#13#10 + 'Choose No to keep your heroes and progress for next time.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+        DelTree(ExpandConstant('{userappdata}\Astral Gate'), True, True, True);
+end;

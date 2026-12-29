@@ -1,0 +1,6 @@
+installer/out/
+installer/game/
+installer/pkg/
+installer/tools/
+installer/results/
+node_modules/
