@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astral Gate</title>
+<meta name="description" content="A free summoning game for Windows. 46 crystal-winged heroes, a tower where time has stopped, and nothing to buy.">
+<meta name="theme-color" content="#0b0416">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Astral Gate">
+<meta property="og:description" content="A free summoning game for Windows. 46 crystal-winged heroes, a tower where time has stopped, and nothing to buy.">
+<meta property="og:url" content="https://playastralgate.github.io/">
+<meta property="og:image" content="https://playastralgate.github.io/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="preload" href="fonts/cinzel900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <a class="logo" href="#top"><span class="cn" lang="zh">星天门</span>Astral Gate</a>
+  <nav aria-label="Sections"><a href="#summon">Summons</a><a href="#heroes">Heroes</a><a href="#tower">Tower</a><a href="#year">Festivals</a></nav>
+  <a class="gold" href="#download">Download</a>
+</header>
+<main>
+<section class="hero">
+  <img class="still" src="img/hero.jpg" alt="Yexuan, a hero with violet crystal wings, on the summoning altar">
+  <video id="loop" src="media/altar.mp4" poster="img/hero.jpg" muted loop playsinline aria-hidden="true"></video>
+  <div class="wrap">
+    <h1>Astral Gate</h1>
+    <p>A free summoning game for Windows. Forty-six heroes with crystal wings wait behind the gate, and the rarer the hero, the louder it opens.</p>
+    <div class="acts">
+      <a class="gold" data-get href="#download"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M10 2v11M5 8.5l5 5 5-5M3 18h14"/></svg>Download for Windows</a>
+      <a class="dark" href="#summon">Watch a summon</a>
+    </div>
+    <p class="fine">Version 1.4, 328 MB. Nothing to buy, no account.</p>
+  </div>
+</section>
+
+<section class="summon" id="summon">
+  <div class="wrap">
+    <div class="head"><h2>Every pull is a scene</h2><p>This is one 5★ summon, straight from the game. Turn your sound on. In the game you can skip any of them with one press.</p></div>
+    <div class="film" id="film">
+      <video id="pull" src="media/summon.mp4" poster="img/summon.jpg" preload="none" playsinline></video>
+      <button class="go" id="play" aria-label="Play the summon, with sound"><span class="dark"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 2.5v15l12-7.5z"/></svg>Play with sound</span></button>
+    </div>
+    <div class="odds">
+      <div class="txt"><h3>The odds, in full</h3><p>A 5★ or a Special Grade weapon is certain within 60 pulls, a 4★ within 10, and a 6★ or higher within 360.</p><p>You earn the jade for pulls by playing. There is no way to pay for it.</p></div>
+      <ul class="rows" id="rows"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="heroes" aria-label="Heroes">
+  <div class="pic" id="pic"></div>
+  <div class="wrap">
+    <h2>Meet twelve of the 46</h2>
+    <div class="who" id="who" aria-live="polite"></div>
+    <div class="pick" id="pick"></div>
+  </div>
+</section>
+
+<section class="tower" id="tower">
+  <div class="wrap head"><h2>Climb the tower that stopped the clock</h2><p>In the Hourless Tower the floor is a clock, and you fight on it. Plant each attack on an hour ahead. When the hand of light reaches it, it lands.</p></div>
+  <div class="shots" id="shots" tabindex="0" role="region" aria-label="Battle screenshots"></div>
+  <div class="wrap"><div class="facts">
+    <div><h3>Cut and conjoin</h3><p>Land on the same hour as an enemy strike and you cut it. Put two or three heroes on one hour and they hit together.</p></div>
+    <div><h3>120 rooms, 12 masters</h3><p>Twelve floors with ten rooms each and a boss at the top of every one, told with voiced scenes and 16 side stories.</p></div>
+    <div><h3>The Thirteenth Hour</h3><p>An endless gauntlet that is always open. Foes start near your rank and gain on you every hour.</p></div>
+  </div></div>
+</section>
+
+<section class="year" id="year">
+  <div class="wrap">
+    <div class="head"><h2>It knows what day it is</h2><p>Seventeen festivals run on their real dates, from Chinese New Year to Halloween, each with its own boss and a costume to earn. These are next.</p></div>
+    <ul class="fest" id="fest"></ul>
+  </div>
+</section>
+
+<section class="get" id="download">
+  <img src="img/gate.jpg" alt="" loading="lazy">
+  <div class="wrap cols">
+    <div><h2>Open the gate</h2>
+      <a class="gold" data-get href="#download"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M10 2v11M5 8.5l5 5 5-5M3 18h14"/></svg>Download for Windows</a>
+      <p class="fine" id="note">Version 1.4, a 328 MB zip file.</p>
+      <p class="req">Needs 64-bit Windows 10 or 11 and about 1&nbsp;GB of free space. A real graphics card is recommended. If it runs slowly, lower the render resolution in Settings.</p>
+    </div>
+    <div><h3>How to start it</h3>
+      <ol><li>Right-click the zip file and choose Extract All.</li><li>Open the new folder and run Astral Gate.exe.</li><li>Windows may say it protected your PC, because the game is not signed by a registered publisher. If you trust this download, choose More info, then Run anyway.</li></ol>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><p>Astral Gate is a free game with original characters, weapons and scenes. It has no purchases and is not connected to any other game.</p><a href="credits.html">Music, sound and art credits</a></div></footer>
+<script src="site.js"></script>
+</body>
+</html>
