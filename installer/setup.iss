@@ -2,14 +2,16 @@
 #ifndef Version
   #define Version "1.4.2"
 #endif
+; players only see the first two numbers; the launcher compares the full one in package.json
+#define Shown Copy(Version, 1, RPos(".", Version) - 1)
 [Setup]
 AppId={{6E0B1C52-7B0E-4C53-9A5E-5D0C2A7E14B1}
 AppName=Astral Gate
-AppVersion={#Version}
-AppVerName=Astral Gate {#Version}
+AppVersion={#Shown}
+AppVerName=Astral Gate {#Shown}
 AppPublisher=PlayAstralGate
 AppPublisherURL=https://playastralgate.github.io/
-VersionInfoVersion={#Version}
+VersionInfoVersion={#Shown}
 VersionInfoDescription=Astral Gate Setup
 ; for this Windows user only, so there is no administrator prompt
 PrivilegesRequired=lowest
@@ -44,7 +46,7 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Messages]
 WelcomeLabel1=The gate is waiting
-WelcomeLabel2=This installs Astral Gate {#Version} on your PC.%n%nIf you have played before, your heroes, jade and tower progress are kept.
+WelcomeLabel2=This installs Astral Gate {#Shown} on your PC.%n%nIf you have played before, your heroes, jade and tower progress are kept.
 WizardSelectDir=Where should it live?
 SelectDirDesc=The suggested folder is fine for most people.
 SelectDirLabel3=Astral Gate will be installed in this folder.
