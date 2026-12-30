@@ -1,21 +1,8 @@
-// ---- where the game file lives ----
-// On GitHub Pages this works itself out: the newest release of the same repository.
-// Hosting somewhere else? Put the full link to the setup file between the quotes.
-const DOWNLOAD = "";
+// ---- where the game file lives: the newest release of this repository, whatever address the site is opened at ----
 const FILE = "Astral-Gate-Setup.exe", ZIP = "Astral-Gate-Windows.zip";
-
-function gameLink() {
-  if (DOWNLOAD) return DOWNLOAD;
-  const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
-  if (!m) return "";
-  const repo = location.pathname.split("/")[1];
-  const name = repo && !repo.includes(".") ? repo : `${m[1]}.github.io`;
-  return `https://github.com/${m[1]}/${name}/releases/latest/download/${FILE}`;
-}
-const link = gameLink();
-for (const a of document.querySelectorAll("[data-get]")) if (link) a.href = link;
-for (const a of document.querySelectorAll("[data-zip]")) if (link.endsWith(FILE)) a.href = link.slice(0, -FILE.length) + ZIP; else a.remove();
-if (!link) document.getElementById("note").textContent += " The button starts working once the site is on its public address.";
+const link = `https://github.com/PlayAstralGate/playastralgate.github.io/releases/latest/download/${FILE}`;
+for (const a of document.querySelectorAll("[data-get]")) a.href = link;
+for (const a of document.querySelectorAll("[data-zip]")) a.href = link.slice(0, -FILE.length) + ZIP;
 
 const $ = id => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 addEventListener("scroll", () => $("top").classList.toggle("on", scrollY > 60), { passive: true });
