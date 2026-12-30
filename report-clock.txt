@@ -1,0 +1,33 @@
+Windows 10.0.26100.0
+
+== a save from the version before, an edited save and wrong clocks ==
+PASS  quiet install
+      {"seeded":"dated"}
+      {"before":null,"url":"game://app/index.html","title":"Astral Gate","mark":null,"userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true,"door":"星天门The gate knows your nameYour progress is kept on the server, so it is safe and follows you to another PC.You can play without internet too. What you do is counted the next time you are online.Start playingI have an accountYour account lives on this PC. Under Settings, Account you can link another PC and save a recovery key. Without either, an account on a lost PC cannot be brought back.Sign in with email Privacy policy","doorSays":"","jade":3200,"note":"A new game has begunYour save is from a version before 1.4. Those versions are out of date, and their saves do not work with this one.The old save was not changed or deleted.Close","toast":"","date":"The calendar follows the real date, checked online","web":"2026-12-30T11:25:05.544Z","pc":"2026-12-30T11:25:05.036Z"}
+PASS  a save from before 1.4 is refused, and the game says so
+      {"before":null,"url":"game://app/index.html","title":"Astral Gate","mark":null,"userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true,"jade":3200,"note":"","toast":"","date":"The calendar follows the real date, checked online","web":"2026-12-30T11:26:12.546Z","pc":"2026-12-30T11:26:12.685Z","gone":true}
+PASS  the new game goes on quietly
+PASS  the account can be deleted
+      {"seeded":"seed"}
+      {"before":null,"url":"game://app/index.html","title":"Astral Gate","mark":null,"userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true,"jade":4321,"note":"","toast":"","date":"The calendar follows the real date, checked online","web":"2026-12-30T11:27:20.544Z","pc":"2026-12-30T11:27:20.053Z"}
+PASS  the version before opens the 1.4 save
+      {"before":null,"url":"game://app/index.html","title":"Astral Gate","mark":null,"userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true,"door":"星天门The gate knows your nameEverything you have comes along: rank 20, 5 finds in the collection and 4,321 jade.You can play without internet too. What you do is counted the next time you are online.Continue my journeyI have an accountYour account lives on this PC. Under Settings, Account you can link another PC and save a recovery key. Without either, an account on a lost PC cannot be brought back.Sign in with email Privacy policy","doorSays":"","jade":4321,"note":"","toast":"Your progress is here.","date":"The calendar follows the real date, checked online","web":"2026-12-30T11:28:33.505Z","pc":"2026-12-30T11:28:33.748Z"}
+PASS  the save of the version before comes along into an account
+PASS  a second copy is kept in a file
+PASS  the real date comes from the website
+      {"before":null,"url":"game://app/index.html","title":"Astral Gate","mark":null,"userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true,"jade":4321,"note":"","toast":"","date":"The calendar follows the real date, checked online","web":"2026-12-30T11:29:15.506Z","pc":"2026-12-30T11:29:15.738Z"}
+PASS  an edited save changes nothing
+      {"before":null,"url":"game://app/index.html","title":"Astral Gate","mark":null,"userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true,"jade":4321,"note":"","toast":"This PC’s clock is 400 days ahead. The calendar follows the real date.","date":"The calendar follows the real date, checked online","web":"2026-12-30T11:30:17.521Z","pc":"2028-02-03T11:30:17.768Z"}
+PASS        (the test machine's clock stayed 400 days off)
+PASS  online, clock 400 days ahead: the real date is used
+      {"before":null,"url":"game://app/index.html","title":"Astral Gate","mark":null,"userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true,"jade":4321,"note":"","toast":"This PC’s clock is 20 days behind. The calendar follows the real date.","date":"The calendar follows the real date, checked online","web":"2026-12-30T11:31:04.505Z","pc":"2026-12-10T11:31:04.914Z"}
+PASS        (the test machine's clock stayed -20 days off)
+PASS  online, clock 20 days behind: the real date is used
+      {"before":null,"url":"game://app/index.html","title":"Astral Gate","mark":null,"userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true,"jade":4321,"note":"","toast":"This PC’s clock is 20 days behind. The calendar goes on from your last visit.","date":"No connection, so the calendar follows this PC’s clock","web":"","pc":"2026-12-10T11:31:53.660Z"}
+PASS        (the test machine's clock stayed -20 days off)
+PASS  offline, clock 20 days behind: it plays, and the calendar does not go back
+      {"before":null,"url":"game://app/index.html","title":"Astral Gate","mark":null,"userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true,"jade":4321,"note":"","toast":"","date":"The calendar follows the real date, checked online","web":"2026-12-30T11:32:40.503Z","pc":"2026-12-30T11:32:40.603Z","gone":true}
+PASS  online and right: nothing to say
+PASS  the account is deleted again
+
+0 failed
