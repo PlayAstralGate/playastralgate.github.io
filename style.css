@@ -156,3 +156,5 @@ footer p{max-width:46em}
 .face{border-top:1px solid #f0c87866;padding-top:28px;margin-bottom:36px}.face h3{font-size:clamp(28px,3vw,40px)}.face p{margin-top:10px;max-width:38em}
 .faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:24px}.faces img{width:100%;aspect-ratio:4/3;object-fit:cover}.faces .w{grid-column:span 2;aspect-ratio:16/9}
 @media(max-width:640px){.faces{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.v14.more{padding-top:clamp(20px,3vw,40px);background:linear-gradient(180deg,var(--night),var(--wine) 40%,var(--night))}.v14.more h2{margin-bottom:clamp(24px,3vw,40px)}
