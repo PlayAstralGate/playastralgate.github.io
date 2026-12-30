@@ -1,0 +1,35 @@
+Windows 10.0.26100.0
+
+== the zip version, played before ==
+      {"before":null,"url":"game://app/index.html","title":"Astral Gate","mark":"from-zip","userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true}
+PASS  zip version opens and saves
+PASS  save is in AppData\Roaming\Astral Gate
+
+== setup wizard, clicked through ==
+      installed in about 24 s
+PASS  Finish starts the installed game
+PASS  files installed
+PASS  Start menu shortcut
+PASS  desktop shortcut
+PASS  listed under Installed apps
+      {"before":"from-zip","url":"game://app/index.html","title":"Astral Gate","mark":"from-setup","userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true}
+      {"before":"from-setup","url":"game://app/index.html","title":"Astral Gate","mark":"from-setup","userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true}
+PASS  installed version opens and uses the same save folder
+      {"before":"from-setup","url":"game://app/index.html","title":"Astral Gate","mark":"from-setup","userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true}
+PASS  zip and installed version share one save
+
+== update over the top, while the game is open ==
+PASS  update finishes (0)
+PASS  old game files are cleared
+PASS  removed desktop shortcut stays removed
+      {"before":"from-setup","url":"game://app/index.html","title":"Astral Gate","mark":"from-setup","userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true}
+PASS  save survives an update
+
+== uninstall ==
+PASS  game files removed
+PASS  Start menu shortcut removed
+PASS  save kept
+      {"before":"from-setup","url":"game://app/index.html","title":"Astral Gate","mark":"from-setup","userData":"C:\\Users\\runneradmin\\AppData\\Roaming\\Astral Gate","store":false,"loaded":true}
+PASS  save still readable after uninstall
+
+0 failed
