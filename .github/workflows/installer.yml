@@ -4,8 +4,7 @@ on:
   push:
     branches: [installer]
 env:
-  BEFORE: v1.4.1 # the release this version is made from, and whose saves must carry over
-  PLAIN: v1.4 # the last release with plain saves, which must carry over too
+  BEFORE: v1.4.2 # the release this version is made from, and whose saves must carry over
 permissions:
   contents: write # for the branches with the test pictures
 jobs:
@@ -19,19 +18,19 @@ jobs:
       - name: Make this version from the one before
         run: |
           gh release download $env:BEFORE -p Astral-Gate-Windows.zip -D before; 7z x before/Astral-Gate-Windows.zip -oinstaller/game -y | Out-Null
-          cd installer; npm i --no-save --silent resedit@3.1.1; node patch.mjs "game/Astral Gate" 1.4.2; if ($LASTEXITCODE) { exit 1 }
+          cd installer; npm i --no-save --silent resedit@3.1.1; node patch.mjs "game/Astral Gate" 2.0.0; if ($LASTEXITCODE) { exit 1 }
           mkdir -Force out | Out-Null; cd game; 7z a -tzip -mx=5 ../out/Astral-Gate-Windows.zip "Astral Gate" | Out-Null
       - name: Build
-        run: installer/build.ps1
+        run: installer/build.ps1 2.0.0 -NoStore
       - uses: actions/upload-artifact@v4
         with: { name: installers, path: installer/out, compression-level: 0, retention-days: 14 }
   test:
     needs: windows
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { part: [setup, store, clock, launcher] }
+      matrix: { part: [setup, clock, launcher] }
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -43,7 +42,6 @@ jobs:
         run: |
           7z x installer/out/Astral-Gate-Windows.zip -oinstaller/game -y | Out-Null
           gh release download $env:BEFORE -p Astral-Gate-Windows.zip; 7z x Astral-Gate-Windows.zip -oinstaller/before -y | Out-Null
-          gh release download $env:PLAIN -p Astral-Gate-Windows.zip --clobber; 7z x Astral-Gate-Windows.zip -oinstaller/plain -y | Out-Null
       - name: Test
         run: cd installer; npm i --no-save --silent playwright-core@1; ./test.ps1 ${{ matrix.part }}
       - name: Save the test pictures

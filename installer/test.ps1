@@ -44,15 +44,15 @@ $r = Game $zipExe '19-zip'; Check 'save still readable after uninstall' ($r.mark
 Say "`n== a save from the version before, an edited save and wrong clocks =="
 function Look($target, $shot, $verb) { $o = & node "$here\test.mjs" $target "$res\$shot.png" $verb 2>&1 | Out-String; Say "      $($o.Trim())"; try { ($o -split "`n" | Where-Object { $_ -like '{*' } | Select-Object -Last 1) | ConvertFrom-Json } catch { $null } }
 $p = Start-Process "$out\Astral-Gate-Setup.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -PassThru; $p.WaitForExit(); Check 'quiet install' (Test-Path $exe)
-$null = Look "$here\plain\Astral Gate\Astral Gate.exe" '17-dated' 'dated'
+$null = Look "$here\before\Astral Gate\Astral Gate.exe" '17-dated' 'dated'
 $r = Look $exe '18-refused' 'look'; Check 'a save from before 1.4 is refused, and the game says so' ($r.jade -eq 3200 -and $r.note -like '*before 1.4*')
-$r = Look $exe '19-quiet' 'look'; Check 'the new game goes on quietly' ($r.jade -eq 3200 -and !$r.note)
+$r = Look $exe '19-quiet' 'gone'; Check 'the new game goes on quietly' ($r.jade -eq 3200 -and !$r.note -and !$r.door); Check 'the account can be deleted' $r.gone
 Remove-Item -Recurse -Force $save
-$null = Look "$here\plain\Astral Gate\Astral Gate.exe" '20-plain' 'seed'
+$null = Look "$here\before\Astral Gate\Astral Gate.exe" '20-plain' 'seed'
 $r = Look "$here\before\Astral Gate\Astral Gate.exe" '20-before' 'look'; Check 'the version before opens the 1.4 save' ($r.jade -eq 4321)
-$r = Look $exe '21-carried' 'edit'; Check 'the save of the version before is carried over' ($r.jade -eq 4321 -and !$r.note); Check 'a second copy is kept in a file' (Test-Path "$save\save.agv")
+$r = Look $exe '21-carried' 'edit'; Check 'the save of the version before comes along into an account' ($r.jade -eq 4321 -and !$r.note -and $r.door -like '*rank 20*' -and !$r.doorSays); Check 'a second copy is kept in a file' (Test-Path "$save\save.agv")
 Check 'the real date comes from the website' ($r.date -like '*real date*' -and $r.web -and [Math]::Abs(([DateTime]$r.web - [DateTime]$r.pc).TotalMinutes) -lt 15)
-$r = Look $exe '22-back' 'look'; Check 'an edited save is put back' ($r.jade -eq 4321 -and $r.note -like '*put back*')
+$r = Look $exe '22-back' 'look'; Check 'an edited save changes nothing' ($r.jade -eq 4321 -and !$r.door)
 # the machine must not put its own clock right in the middle of a check, so everything that does that is stopped, and each check says what the clock was
 Stop-Service w32time, vmictimesync -Force -ErrorAction SilentlyContinue; $start = Get-Date; $since = [Diagnostics.Stopwatch]::StartNew(); $day = $start.Date
 function Clock($days) { Set-Date ($start + $since.Elapsed).AddDays($days) | Out-Null }
@@ -62,7 +62,7 @@ Clock -20; $r = Look $exe '24-behind' 'look'; Stayed -20; Check 'online, clock 2
 New-NetFirewallRule -DisplayName ag -Direction Outbound -Program $exe -Action Block | Out-Null
 Clock -20; $r = Look $exe '25-offline' 'look'; Stayed -20; Check 'offline, clock 20 days behind: it plays, and the calendar does not go back' ($r.date -like 'No connection*' -and !$r.web -and $r.jade -eq 4321 -and $r.toast -like '*20 days behind*last visit*')
 Remove-NetFirewallRule -DisplayName ag; Clock 0
-$r = Look $exe '26-right' 'look'; Check 'online and right: nothing to say' ($r.date -like '*real date*' -and !$r.toast -and !$r.note)
+$r = Look $exe '26-right' 'gone'; Check 'online and right: nothing to say' ($r.date -like '*real date*' -and !$r.toast -and !$r.note); Check 'the account is deleted again' $r.gone
 
 } elseif ($Part -eq 'launcher') {
 function Gate($target, $shot, $verb) { $o = & node "$here\gate.mjs" $target "$res\$shot" $verb "$out\Astral-Gate-Setup.exe" 2>&1 | Out-String; Say "      $($o.Trim())"; try { ($o -split "`n" | Where-Object { $_ -like '{*' } | Select-Object -Last 1) | ConvertFrom-Json } catch { $null } }

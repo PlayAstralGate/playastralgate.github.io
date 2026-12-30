@@ -1,6 +1,6 @@
-; Astral Gate setup wizard. Build: ISCC /DGame=<game folder> /DVersion=1.4.2 setup.iss
+; Astral Gate setup wizard. Build: ISCC /DGame=<game folder> /DVersion=2.0.0 setup.iss
 #ifndef Version
-  #define Version "1.4.2"
+  #define Version "2.0.0"
 #endif
 ; players only see the first two numbers; the launcher compares the full one in package.json
 #define Shown Copy(Version, 1, RPos(".", Version) - 1)
@@ -157,6 +157,6 @@ procedure CurUninstallStepChanged(Step: TUninstallStep);
 begin
   if (Step = usPostUninstall) and not UninstallSilent then
     if DirExists(ExpandConstant('{userappdata}\Astral Gate')) then
-      if MsgBox('Delete your save too?' + #13#10#13#10 + 'Choose No to keep your heroes and progress for next time.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+      if MsgBox('Forget your account on this PC too?' + #13#10#13#10 + 'Choose No to keep it for next time. If you choose Yes, you can only come back to your heroes with your recovery key, or from another PC that is linked to your account.', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
         DelTree(ExpandConstant('{userappdata}\Astral Gate'), True, True, True);
 end;

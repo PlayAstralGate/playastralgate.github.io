@@ -1,1 +1,1 @@
-{"name":"astral-gate","productName":"Astral Gate","version":"1.4.2","main":"electron/main.cjs"}
+{"name":"astral-gate","productName":"Astral Gate","version":"2.0.0","main":"electron/main.cjs","server":"https://gate.playastralgate.workers.dev"}

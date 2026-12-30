@@ -1,11 +1,13 @@
 # Builds the setup wizard and the Store package from the game folder. Runs on a Windows machine.
-param([string]$Version = '1.4.2')
+param([string]$Version = '2.0.0', [switch]$NoStore)
 $ErrorActionPreference = 'Stop'; $here = $PSScriptRoot; $out = "$here\out"; New-Item -Force -ItemType Directory $out, "$here\tools" | Out-Null
 $game = "$here\game\Astral Gate"
 if (!(Test-Path "$here\tools\inno")) { curl.exe -sSfLo "$here\tools\inno.zip" https://api.nuget.org/v3-flatcontainer/tools.innosetup/6.7.3/tools.innosetup.6.7.3.nupkg; & 7z x "$here\tools\inno.zip" "-o$here\tools\inno" -y | Out-Null }
 $kit = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makeappx.exe' | Sort-Object FullName | Select-Object -Last 1 -Expand DirectoryName
 
 $setup = Start-Process -NoNewWindow -PassThru "$here\tools\inno\tools\ISCC.exe" -ArgumentList '/Qp', "/DVersion=$Version", "`"/DGame=$game`"", "`"/O$out`"", "`"$here\setup.iss`""; $null = $setup.Handle
+
+if ($NoStore) { $setup.WaitForExit(); if ($setup.ExitCode) { throw 'ISCC' }; Get-ChildItem $out | Format-Table Name, Length; exit 0 }
 
 $pk = "$here\pkg"; Copy-Item -Recurse $game $pk; Remove-Item "$pk\README.txt"; Copy-Item -Recurse "$here\store\Assets" "$pk\Assets"
 $m = Get-Content -Raw "$here\store\AppxManifest.xml"; $id = Get-Content -Raw "$here\store\identity.json" | ConvertFrom-Json

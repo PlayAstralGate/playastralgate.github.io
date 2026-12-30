@@ -18,7 +18,7 @@ nav{position:fixed;right:1.6rem;top:1.6rem;display:flex;gap:.4rem}nav button{wid
 #who{position:fixed;left:4.4rem;top:12.2rem;width:52rem}#who>*{animation:in .9s cubic-bezier(.16,1,.3,1) both}#who>:nth-child(2){animation-delay:.07s}#who>:nth-child(3){animation-delay:.14s}#who>:nth-child(4){animation-delay:.21s}#who>:nth-child(5){animation-delay:.28s}#who>:nth-child(6){animation-delay:.35s}
 @keyframes in{from{opacity:0;transform:translateX(-2rem)}}
 .tag{font:700 1.7rem/1.3 Cinzel;color:var(--hot)}
-#who h1{margin:.5rem 0 0;font:900 8.4rem/1.02 Cinzel;white-space:nowrap}#who h1.two{font-size:5rem}
+#who h1{margin:.5rem 0 0;font:900 8.4rem/1.02 Cinzel;white-space:nowrap}#who h1.two{font-size:5rem}#who h1.two.long{font-size:4rem;padding-right:.4rem}
 .cn{display:flex;align-items:center;gap:1.6rem;margin:1.1rem 0 0;color:#ffd9a0;font:400 3.6rem/1 MaShan}.cn span{font:600 2.2rem/1.2 Corm;color:#fbeeff}
 .st{display:flex;gap:.4rem;margin:1.5rem 0 0}.st svg{width:2.5rem;height:2.5rem;filter:drop-shadow(0 0 .7rem var(--tint))}
 #who p{margin:1.5rem 0 0;max-width:42rem;font-size:2.1rem;line-height:1.35;color:#f1e4fb;text-shadow:0 .1rem .5rem #000c}
