@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try a summon in your browser | Astral Gate</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Summon ten times for free, right here. No download and no account. Your first ten always include a 5★ hero.">
+<meta name="theme-color" content="#0b0416">
+<link rel="canonical" href="https://playastralgate.com/play/">
+<meta property="og:type" content="website"><meta property="og:title" content="Try a summon: Astral Gate"><meta property="og:description" content="Summon ten times for free in your browser. Your first ten always include a 5★ hero."><meta property="og:url" content="https://playastralgate.com/play/"><meta property="og:image" content="https://playastralgate.com/play/media/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icon.png">
+
+<link rel="stylesheet" href="style.css?0541fbf5">
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<picture><source srcset="media/still-tall.jpg" media="(max-aspect-ratio:1/1)"><img id="still" src="media/still.jpg" alt="" fetchpriority="high"></picture>
+<nav id="top"><a id="home" href="../"><b lang="zh">星天门</b><i style="font-style:normal">Astral Gate</i></a><button class="tiny i" data-a="info">Odds and credits</button><button class="tiny" id="sound" data-a="sound" aria-pressed="false">Sound on</button><button class="dark" id="skip" data-a="skip">Skip</button></nav>
+<main>
+<section class="scr on" id="load"><div class="t"><h1 class="foil">The gate is opening</h1><p>In a moment you can summon ten times for free, right here. No download, no account.</p><div id="bar"><i></i></div><div id="wait" role="status">Lighting the lanterns</div></div></section>
+<section class="scr" id="menu"><div class="t"><h1 class="foil">Try your luck</h1><p>Every summon is one of 23 heroes or 40 weapons from the game. The rarer it is, the longer and louder the gate opens.</p><div class="acts"><button class="gold ten" data-a="ten">Summon ×10</button><button class="dark" id="one" data-a="one" hidden>Summon ×1</button></div><p class="fine"><span id="first">Your first ten always include a 5★ hero. </span>Best with sound. Contains bright flashes.</p></div></section>
+<section class="scr" id="name"></section><div id="cry"></div>
+<section class="scr" id="res"><ul class="cards"></ul><p id="sum"></p>
+<div id="pitch"><p><b></b>The full game is free for Windows: 46 heroes, 12 tower floors and a story.</p><a class="gold" href="../#download" id="get">Get the full game<small>Free, for Windows</small></a></div>
+<div class="acts"><button class="dark" data-a="ten">Again ×10</button><button class="dark" data-a="one">Again ×1</button><button class="dark" id="save" data-a="share">Save as a picture</button></div></section>
+</main>
+<div id="gather"><i></i><i></i><b lang="zh">启</b></div>
+<div id="toast" role="status"></div>
+<dialog id="info" aria-labelledby="it"><h2 id="it" tabindex="-1" autofocus>Odds and credits</h2>
+<p>This is a small taste of the summon. Nothing here costs money, and nothing you find here carries over to the full game.</p>
+<h3>Odds</h3><p>Your first ten always include one 5★ hero. After that every rarity has the same basic chance as on the game's standard summon:</p>
+<table><tr><td>8★ Hourless hero</td><td>0.04%</td></tr><tr><td>7★ Celestial hero</td><td>0.08%</td></tr><tr><td>6★ Mythic hero</td><td>0.30%</td></tr><tr><td>Special Grade weapon</td><td>1.40%</td></tr><tr><td>5★ Legendary hero</td><td>1.40%</td></tr><tr><td>4★+ Ascendant hero</td><td>2.20%</td></tr><tr><td>4★ Epic hero</td><td>12.00%</td></tr><tr><td>3★+ Relic weapon</td><td>8.00%</td></tr><tr><td>3★ Rare weapon</td><td>74.58%</td></tr></table>
+<p style="margin-top:10px">Every ten summons bring at least one 4★ or better. After 45 without a 5★, a Special Grade or higher, the chance rises, and the 60th is certain. In the full game a summon can also favour one hero, which this page leaves out.</p>
+<h3>Credits</h3>
+<p>Music: SiLiS, “PLANETES” (5★), rN &amp; SiLiS, “Phycietiia” (6★), Akako Hinami, “Halcyon” (7★) and SiLiS vs Finite Limit, “Bounded Quietude” (8★), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. “Eastern Dreams” (menu) from the game 0 A.D. by <a href="https://www.wildfiregames.com/">Wildfire Games</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Jack5, “Nexen II (Phase Two)” (Special Grade), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The other summons use public domain and CC0 recordings.</p>
+<p>The battle shouts are real voices from 0 A.D. by Wildfire Games, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. All of these were shortened, mixed or converted for this page, and the changed files are shared under the same licences. The heroes are built on VRoid sample models released under CC0.</p>
+<p><a href="../credits.html">All credits of the game</a></p>
+<button class="dark" data-a="shut">Close</button></dialog>
+<script src="play.js?0541fbf5" defer></script>
+</body>
+</html>
