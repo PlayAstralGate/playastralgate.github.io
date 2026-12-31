@@ -4,24 +4,33 @@ const link = `https://github.com/PlayAstralGate/playastralgate.github.io/release
 for (const a of document.querySelectorAll("[data-get]")) a.href = link;
 for (const a of document.querySelectorAll("[data-zip]")) a.href = link.slice(0, -FILE.length) + ZIP;
 
+// addresses of sections that moved to the patch notes page
+if (["#notes", "#v20", "#v14"].includes(location.hash)) location.replace("notes.html");
+
 const $ = id => document.getElementById(id), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 addEventListener("scroll", () => $("top").classList.toggle("on", scrollY > 60), { passive: true });
 $("top").classList.toggle("on", scrollY > 60);
 
+// ---- the download starts, and the page moves to the steps for installing it ----
+for (const a of document.querySelectorAll("[data-get]")) a.addEventListener("click", () => setTimeout(() => $("steps").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }), 600));
+
+// ---- a phone can't run it: offer to send the link to a PC instead ----
+if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
+  const get = document.querySelector(".acts [data-get]"), url = "https://playastralgate.com/";
+  get.hidden = true; $("send").hidden = false; $("size").textContent = "Free. The game runs on Windows PCs, so open the link there.";
+  $("send").onclick = async () => {
+    try { if (navigator.share) return void await navigator.share({ title: "Astral Gate", url }); await navigator.clipboard.writeText(url); $("send").textContent = "Link copied"; }
+    catch (e) { if (e.name !== "AbortError") $("send").textContent = "playastralgate.com"; }
+  };
+}
+
 // ---- the moving altar behind the title ----
 if (calm) $("loop").remove(); else $("loop").play().catch(() => $("loop").remove());
 
-// ---- the 1.4 entrance plays only while it is on screen ----
-if (calm) $("enter").controls = true;
-else new IntersectionObserver(([e]) => e.isIntersecting ? $("enter").play().catch(() => { $("enter").controls = true; }) : $("enter").pause(), { threshold: .3 }).observe($("enter"));
-
 // ---- the summon film ----
 $("play").onclick = () => { $("film").classList.add("live"); $("pull").controls = true; $("pull").play(); $("pull").focus(); };
+$("watch").onclick = () => $("play").click();
 $("pull").onended = () => { $("film").classList.remove("live"); $("pull").controls = false; $("pull").load(); };
-
-// ---- odds: name, chance, seconds until the name appears, colour (numbers from the game's own tables) ----
-const ODDS = [["8★ Hourless", "0.04%", 39, "#ffffff"], ["7★ Celestial", "0.08%", 39, "#ffd98a"], ["6★ Mythic", "0.30%", 41, "#ff6f7d"], ["5★ Legendary", "1.40%", 31, "#f0b84e"], ["Special Grade weapon", "1.40%", 26, "#ff5a48"], ["4★+ Ascendant", "2.20%", 24, "#ff9bd0"], ["4★ Epic", "12.00%", 20, "#c08cff"], ["3★+ Relic weapon", "8.00%", 14, "#7fe0d0"], ["3★ Rare weapon", "74.58%", 11, "#8fb4ff"]];
-$("rows").innerHTML = `<li class="cap"><span>Rarity</span><span>Length of the scene</span><em>Chance</em></li>` + ODDS.map(([n, p, s, c]) => `<li style="--c:${c};--w:${s / 41 * 100}"><b>${n}</b><i>${s} s</i><em>${p}</em></li>`).join("");
 
 // ---- heroes ----
 const HEROES = [
@@ -52,7 +61,7 @@ $("pick").onclick = e => { const b = e.target.closest("button"); if (b) show(+b.
 show(0);
 
 // ---- battle pictures ----
-const SHOTS = [["s_dial", "The Star Dial. Your three heroes stand on a twelve-hour clock and choose which hour to strike."], ["s_cut", "Moran lands on the enemy’s hour and cuts the attack before it happens."], ["s_star", "Every hero has an ultimate scene of their own. Yexuan cuts the sky in half."], ["s_moon", "Mingyue drops the moon."], ["s_eclipse", "Rishi eats the sun."], ["s_viper", "Jiuying brings the rest of the family."]];
+const SHOTS = [["s_dial", "The Star Dial. Your three heroes stand on a twelve-hour clock and choose which hour to strike."], ["s_cut", "Moran lands on the enemy’s hour and cuts the attack."], ["s_star", "Every hero has an ultimate of their own. Yexuan cuts the sky in half."], ["s_moon", "Mingyue drops the moon."], ["s_eclipse", "Rishi eats the sun."], ["s_viper", "Jiuying brings the rest of the family."], ["v_duo", "Xingsuo and Muhe call a giant magpie together."]];
 $("shots").innerHTML = SHOTS.map(([f, t]) => `<figure><img src="img/${f}.jpg" alt="" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");
 
 // ---- festivals: [first day, day after the last, id], from the game's own calendar ----
