@@ -78,7 +78,7 @@ header .gold{min-height:44px;padding:6px 22px;font-size:16px;--cut:10px}
 
 .tower{background:linear-gradient(180deg,var(--night),var(--wine) 30%,var(--wine) 70%,var(--night));padding-block:clamp(56px,8vw,120px)}
 .shots{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:max(var(--gut),calc((100vw - 1320px)/2 + var(--gut)));scroll-padding-inline:max(var(--gut),calc((100vw - 1320px)/2 + var(--gut)));scrollbar-color:#a8651f #0000;padding-bottom:18px}
-.shots figure{flex:0 0 min(1000px,82vw);margin:0;scroll-snap-align:start}
+.shots figure{flex:0 0 min(620px,82vw);margin:0;scroll-snap-align:start}
 .shots img{width:100%;aspect-ratio:16/9;object-fit:cover}
 .shots figcaption{padding-top:12px;font-size:20px;max-width:44em}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 56px;margin-top:48px}
@@ -137,3 +137,4 @@ footer p{max-width:46em}
 footer .links{display:flex;flex-wrap:wrap;gap:6px 26px}
 .notes h1{font-size:clamp(40px,6vw,76px);margin:60px 0 32px}
 .own{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px;margin-top:28px}.own p{font-size:24px;line-height:1.35;max-width:26em}
+.fight{margin:0 0 44px}.fight video{width:100%;aspect-ratio:16/9;background:#000}.fight figcaption{padding-top:12px}

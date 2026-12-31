@@ -59,8 +59,12 @@ function show(i) {
 $("pick").onclick = e => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); };
 show(0);
 
-// ---- battle pictures ----
-const SHOTS = [["s_dial", "The Star Dial. Your three heroes stand on a twelve-hour clock and choose which hour to strike."], ["s_cut", "Moran lands on the enemy’s hour and cuts the attack."], ["s_star", "Every hero has an ultimate of their own. Yexuan cuts the sky in half."], ["s_moon", "Mingyue drops the moon."], ["s_eclipse", "Rishi eats the sun."], ["s_viper", "Jiuying brings the rest of the family."], ["v_duo", "Xingsuo and Muhe call a giant magpie together."]];
+// ---- the battle film plays only while it is on screen ----
+if (calm) $("fight").controls = true;
+else new IntersectionObserver(([e]) => e.isIntersecting ? $("fight").play().catch(() => { $("fight").controls = true; }) : $("fight").pause(), { threshold: .3 }).observe($("fight"));
+
+// ---- ultimates ----
+const SHOTS = [["s_star", "Every hero has an ultimate of their own. Yexuan cuts the sky in half."], ["s_moon", "Mingyue drops the moon."], ["s_eclipse", "Rishi eats the sun."], ["s_viper", "Jiuying brings the rest of the family."], ["v_duo", "Xingsuo and Muhe call a giant magpie together."]];
 $("shots").innerHTML = SHOTS.map(([f, t]) => `<figure><img src="img/${f}.jpg" alt="" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");
 
 // ---- festivals: [first day, day after the last, id], from the game's own calendar ----
