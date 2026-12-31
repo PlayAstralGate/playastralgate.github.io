@@ -17,7 +17,7 @@ for (const a of document.querySelectorAll("[data-get]")) a.addEventListener("cli
 // ---- a phone can't run it: offer to send the link to a PC instead ----
 if (/Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
   const get = document.querySelector(".acts [data-get]"), url = "https://playastralgate.com/";
-  get.hidden = true; $("send").hidden = false; $("size").textContent = "Free. The game runs on Windows PCs, so open the link there.";
+  get.hidden = true; $("send").hidden = false; $("try").className = "gold"; $("try").after($("send")); $("size").textContent = "Free. The game runs on Windows PCs, so open the link there.";
   $("send").onclick = async () => {
     try { if (navigator.share) return void await navigator.share({ title: "Astral Gate", url }); await navigator.clipboard.writeText(url); $("send").textContent = "Link copied"; }
     catch (e) { if (e.name !== "AbortError") $("send").textContent = "playastralgate.com"; }
@@ -29,7 +29,6 @@ if (calm) $("loop").remove(); else $("loop").play().catch(() => $("loop").remove
 
 // ---- the summon film ----
 $("play").onclick = () => { $("film").classList.add("live"); $("pull").controls = true; $("pull").play(); $("pull").focus(); };
-$("watch").onclick = () => $("play").click();
 $("pull").onended = () => { $("film").classList.remove("live"); $("pull").controls = false; $("pull").load(); };
 
 // ---- heroes ----
